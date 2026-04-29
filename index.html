@@ -1,0 +1,755 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#app { font-family: var(--font-sans); padding: 1rem; max-width: 420px; margin: 0 auto; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── home ── */
+.logo { font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.logo-sub { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+.section-label { font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: 8px; margin-top: 1.25rem; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; }
+.mode-row { display: flex; gap: 8px; }
+.mode-btn { flex: 1; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 10px 6px; font-size: 13px; color: var(--color-text-secondary); background: var(--color-background-primary); cursor: pointer; text-align: center; transition: all .15s; }
+.mode-btn.active { border-color: #378ADD; background: #E6F1FB; color: #185FA5; font-weight: 500; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+.toggle-label { font-size: 14px; color: var(--color-text-primary); }
+.toggle { width: 40px; height: 22px; border-radius: 11px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); position: relative; cursor: pointer; transition: background .2s; }
+.toggle.on { background: #378ADD; border-color: #185FA5; }
+.toggle-thumb { width: 18px; height: 18px; border-radius: 50%; background: white; position: absolute; top: 1px; left: 1px; transition: left .2s; }
+.toggle.on .toggle-thumb { left: 19px; }
+.start-btn { width: 100%; background: #378ADD; color: white; border: none; border-radius: var(--border-radius-md); padding: 14px; font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 1.5rem; }
+.start-btn:active { transform: scale(0.98); }
+.pool-info { font-size: 12px; color: var(--color-text-tertiary); margin-top: 8px; text-align: center; }
+
+/* ── quiz ── */
+.top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+.badge { font-size: 12px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 4px 10px; color: var(--color-text-secondary); }
+.progress-bar { height: 4px; background: var(--color-background-secondary); border-radius: 2px; margin-bottom: 1.25rem; overflow: hidden; }
+.progress-fill { height: 100%; background: #378ADD; border-radius: 2px; transition: width .4s ease; }
+.q-category { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: .4rem; }
+.q-type-badge { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 4px; margin-bottom: .4rem; }
+.q-type-badge.grammar { background: #E6F1FB; color: #185FA5; }
+.q-type-badge.reading { background: #EAF3DE; color: #3B6D11; }
+.question-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+.passage { font-size: 13px; line-height: 1.8; color: var(--color-text-secondary); border-left: 3px solid #97C459; padding-left: 10px; margin-bottom: 1rem; }
+.q-text { font-size: 15px; line-height: 1.7; color: var(--color-text-primary); }
+.blank { border-bottom: 2px solid #378ADD; min-width: 70px; display: inline-block; text-align: center; font-weight: 500; color: #185FA5; }
+.choices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+.choice-btn { background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 11px 1rem; text-align: left; font-size: 14px; color: var(--color-text-primary); cursor: pointer; display: flex; align-items: flex-start; gap: 10px; transition: all .15s; }
+.choice-btn:hover { background: var(--color-background-secondary); }
+.choice-btn.correct { border-color: #1D9E75; background: #E1F5EE; color: #0F6E56; }
+.choice-btn.wrong { border-color: #E24B4A; background: #FCEBEB; color: #A32D2D; }
+.choice-label { min-width: 24px; height: 24px; border-radius: 50%; border: 0.5px solid var(--color-border-secondary); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; color: var(--color-text-secondary); }
+.choice-btn.correct .choice-label { background: #1D9E75; border-color: #1D9E75; color: white; }
+.choice-btn.wrong .choice-label { background: #E24B4A; border-color: #E24B4A; color: white; }
+.explanation { background: var(--color-background-secondary); border-left: 3px solid #378ADD; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 12px; font-size: 13px; line-height: 1.6; color: var(--color-text-secondary); margin-bottom: 1rem; display: none; }
+.explanation.show { display: block; }
+.hint-btn { width: 100%; border: 0.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 9px; font-size: 13px; color: var(--color-text-tertiary); background: transparent; cursor: pointer; margin-bottom: 8px; }
+.next-btn { width: 100%; background: #378ADD; color: white; border: none; border-radius: var(--border-radius-md); padding: 13px; font-size: 15px; font-weight: 500; cursor: pointer; display: none; }
+.next-btn:active { transform: scale(0.98); }
+
+/* ── result ── */
+.result-center { text-align: center; padding: 1rem 0; }
+.score-circle { width: 110px; height: 110px; border-radius: 50%; border: 4px solid #378ADD; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+.score-num { font-size: 32px; font-weight: 500; color: #185FA5; line-height: 1; }
+.score-den { font-size: 13px; color: var(--color-text-tertiary); }
+.result-msg { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: .5rem; }
+.result-sub { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; line-height: 1.6; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.5rem; }
+.stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: .75rem 1rem; }
+.stat-val { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.stat-label { font-size: 12px; color: var(--color-text-tertiary); margin-top: 2px; }
+.btn-row { display: flex; gap: 8px; }
+.restart-btn { flex: 1; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 11px; font-size: 14px; color: var(--color-text-primary); cursor: pointer; }
+.setting-btn { flex: 1; background: #378ADD; border: none; border-radius: var(--border-radius-md); padding: 11px; font-size: 14px; color: white; cursor: pointer; font-weight: 500; }
+</style>
+
+<div id="app">
+  <h2 class="sr-only">TOEIC英語テストアプリ</h2>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="logo">TOEIC トレーニング</div>
+    <div class="logo-sub">文法 ＆ リーディング｜ランダム10問</div>
+
+    <div class="section-label">出題モード</div>
+    <div class="card">
+      <div class="mode-row">
+        <button class="mode-btn active" id="mode-all" onclick="setMode('all')">すべて</button>
+        <button class="mode-btn" id="mode-grammar" onclick="setMode('grammar')">文法のみ</button>
+        <button class="mode-btn" id="mode-reading" onclick="setMode('reading')">読解のみ</button>
+      </div>
+      <div class="pool-info" id="pool-info">全問題からランダムに10問出題</div>
+    </div>
+
+    <div class="section-label">オプション</div>
+    <div class="card">
+      <div class="toggle-row">
+        <span class="toggle-label">ヒント表示</span>
+        <div class="toggle on" id="tog-hint" onclick="toggleOpt('hint')"><div class="toggle-thumb"></div></div>
+      </div>
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">スタート →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="top-bar">
+      <span class="badge" id="score-badge">0 / 0</span>
+      <span class="badge" id="q-counter">1 / 10</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+    <div id="q-type-badge-wrap"></div>
+    <div class="q-category" id="q-category"></div>
+    <div class="question-card">
+      <div id="q-passage" class="passage" style="display:none;"></div>
+      <div class="q-text" id="q-sentence"></div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <button class="hint-btn" id="hint-btn" onclick="showHint()" style="display:none;">💡 ヒントを見る</button>
+    <div class="explanation" id="explanation"></div>
+    <button class="next-btn" id="next-btn">次の問題 →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screen-result">
+    <div class="result-center">
+      <div class="score-circle">
+        <span class="score-num" id="final-score">0</span>
+        <span class="score-den" id="final-den">/10</span>
+      </div>
+      <div class="result-msg" id="result-msg"></div>
+      <div class="result-sub" id="result-sub"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="stat-pct">0%</div><div class="stat-label">正解率</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-grammar">-</div><div class="stat-label">文法スコア</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-reading">-</div><div class="stat-label">読解スコア</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-streak">0</div><div class="stat-label">最大連続正解</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="restart-btn" onclick="restartSame()">もう一度</button>
+      <button class="setting-btn" onclick="goHome()">設定に戻る</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+//  問題データベース
+//  grammar: 文法問題
+//  reading: 読解問題
+//  各問題のカテゴリ分類:
+//    文法 → 品詞・時制・前置詞・比較・冠詞・代名詞・接続詞・関係代名詞・仮定法 など
+//    読解 → 読解・詳細 / 読解・推測 / 読解・語彙 / 読解・文挿入
+// =============================================
+const ALL_QUESTIONS = {
+
+  // ────────── 文法問題 ──────────
+  grammar: [
+
+    // --- やさしい（品詞・基本文法） ---
+    {
+      category: "代名詞",
+      sentence: "The manager asked all employees to submit ___ reports by Friday.",
+      choices: ["they", "them", "their", "theirs"],
+      answer: 2,
+      explanation: "空欄の後ろに名詞(reports)があるため、所有格の their（彼らの）が適切です。",
+      hint: "空欄の直後に名詞があります。名詞を修飾できる代名詞の形は？"
+    },
+    {
+      category: "品詞（副詞）",
+      sentence: "Ms. Sato works ___ at the downtown branch.",
+      choices: ["efficient", "efficiency", "efficiently", "efficiencies"],
+      answer: 2,
+      explanation: "動詞 works を修飾するのは副詞です。efficiently が正解です。",
+      hint: "動詞を修飾するのは副詞（-ly 形）です。"
+    },
+    {
+      category: "態（受動態）",
+      sentence: "The conference will be ___ in the Grand Ballroom.",
+      choices: ["held", "hold", "holding", "holds"],
+      answer: 0,
+      explanation: "「開催される」という受動態（be + 過去分詞）にする必要があるため、held が適切です。",
+      hint: "will be ___ の形は受動態。空欄には過去分詞が入ります。"
+    },
+    {
+      category: "品詞（形容詞）",
+      sentence: "Please review the ___ documents before the meeting starts.",
+      choices: ["attach", "attached", "attachment", "attaching"],
+      answer: 1,
+      explanation: "名詞 documents を修飾する過去分詞 attached（添付された）が正解です。",
+      hint: "名詞を修飾するのは形容詞。過去分詞が形容詞として使われることがあります。"
+    },
+    {
+      category: "品詞（形容詞）",
+      sentence: "We are looking for a ___ candidate for the sales position.",
+      choices: ["qualify", "qualification", "qualified", "qualifies"],
+      answer: 2,
+      explanation: "qualified（資格のある、適任の）という形容詞が candidate を修飾します。",
+      hint: "名詞 candidate を修飾できる形容詞はどれでしょう？"
+    },
+    {
+      category: "比較",
+      sentence: "The new software is ___ than the old version.",
+      choices: ["fast", "faster", "fastest", "fastly"],
+      answer: 1,
+      explanation: "than があるため、比較級の faster が正解です。",
+      hint: "than があれば比較級（-er）を使います。"
+    },
+    {
+      category: "時制",
+      sentence: "Mr. Gomez ___ the contract yesterday.",
+      choices: ["signs", "signing", "signed", "will sign"],
+      answer: 2,
+      explanation: "yesterday があるため、過去形の signed が適切です。",
+      hint: "yesterday は過去を表す時間表現です。"
+    },
+    {
+      category: "数量詞",
+      sentence: "There is ___ coffee left in the breakroom.",
+      choices: ["many", "a few", "any", "some"],
+      answer: 3,
+      explanation: "肯定文で、不可算名詞 coffee を修飾できるのは some です。",
+      hint: "coffee は数えられない名詞（不可算名詞）です。肯定文で使えるのは？"
+    },
+    {
+      category: "主語と動詞の一致",
+      sentence: "Most of the staff members ___ the annual workshop.",
+      choices: ["attends", "attend", "attending", "is attending"],
+      answer: 1,
+      explanation: "主語 Most of the staff members は複数形なので、動詞も複数扱いの attend になります。",
+      hint: "主語が複数のとき、動詞に -s はつきません。"
+    },
+    {
+      category: "前置詞",
+      sentence: "Please send the payment ___ the end of the month.",
+      choices: ["by", "until", "since", "during"],
+      answer: 0,
+      explanation: "期限を表す「～までに」は by を使います。until は「～までずっと（継続）」を意味します。",
+      hint: "「期限」を表す前置詞と「継続」を表す前置詞を区別しましょう。"
+    },
+
+    // --- 標準（接続詞・品詞・語法） ---
+    {
+      category: "時制",
+      sentence: "The marketing team ___ several strategies to increase brand awareness.",
+      choices: ["suggested", "suggest", "suggestions", "suggesting"],
+      answer: 0,
+      explanation: "文全体の動詞が必要であり、内容的に過去の行為を示す suggested が適切です。",
+      hint: "文に動詞がありません。主語に対応する動詞の形を選びましょう。"
+    },
+    {
+      category: "接続詞・前置詞",
+      sentence: "___ the bad weather, the outdoor concert was not canceled.",
+      choices: ["Although", "Despite", "Even though", "Unless"],
+      answer: 1,
+      explanation: "空欄の後ろが名詞句(the bad weather)なので、前置詞の Despite が正解です。Although/Even though は後ろに主語＋動詞が必要です。",
+      hint: "空欄の後ろが名詞句か節かを確認しましょう。"
+    },
+    {
+      category: "品詞（副詞）",
+      sentence: "Customer service representatives must respond to inquiries ___.",
+      choices: ["prompt", "prompted", "promptly", "promptness"],
+      answer: 2,
+      explanation: "動詞 respond を修飾する副詞 promptly（迅速に）が正解です。",
+      hint: "動詞を修飾するには副詞（-ly 形）を使います。"
+    },
+    {
+      category: "時制",
+      sentence: "The CEO announced that the company ___ its overseas operations next year.",
+      choices: ["expanded", "will expand", "has expanded", "expands"],
+      answer: 1,
+      explanation: "next year という未来の時期があるため、未来形の will expand が適切です。",
+      hint: "next year は未来の時期を表します。"
+    },
+    {
+      category: "語彙",
+      sentence: "Applicants should have ___ experience in graphic design.",
+      choices: ["prior", "before", "early", "ago"],
+      answer: 0,
+      explanation: "prior experience で「事前の経験、実務経験」という決まった表現です。",
+      hint: "「以前の・事前の」という意味の形容詞を選びましょう。"
+    },
+    {
+      category: "品詞（副詞）",
+      sentence: "The production process has become ___ more efficient lately.",
+      choices: ["consider", "considerable", "considerably", "consideration"],
+      answer: 2,
+      explanation: "形容詞の比較級 more efficient を修飾するのは副詞です。considerably（かなり）が正解。",
+      hint: "比較級を強調するのは副詞です。"
+    },
+    {
+      category: "感情形容詞",
+      sentence: "The hotel guests were ___ with the high level of service.",
+      choices: ["satisfied", "satisfying", "satisfaction", "satisfy"],
+      answer: 0,
+      explanation: "人が主語で「～に満足している」と言う場合は、過去分詞の satisfied を使います。",
+      hint: "人の感情には -ed 形（過去分詞）、物・状況には -ing 形を使います。"
+    },
+    {
+      category: "前置詞",
+      sentence: "The renovation project will be completed ___ budget.",
+      choices: ["between", "among", "within", "through"],
+      answer: 2,
+      explanation: "「予算内で」は within budget と表現します。",
+      hint: "「～の範囲内で」を意味する前置詞はどれでしょう？"
+    },
+    {
+      category: "関係代名詞",
+      sentence: "Ms. Lee is the person ___ is responsible for the new project.",
+      choices: ["whom", "whose", "which", "who"],
+      answer: 3,
+      explanation: "先行詞が person（人）で、後ろに動詞 is が続いているため、主格の関係代名詞 who が正解です。",
+      hint: "先行詞が「人」で、後ろに動詞が続く場合は主格の関係代名詞を使います。"
+    },
+    {
+      category: "接続詞",
+      sentence: "We will postpone the meeting ___ all board members are present.",
+      choices: ["so that", "in order to", "as if", "even if"],
+      answer: 0,
+      explanation: "「～するために、～できるように」という目的を表す接続詞 so that が文脈上適切です。",
+      hint: "「目的」を表す接続詞を選びましょう。後ろに主語＋動詞が続きます。"
+    },
+
+    // --- 難しい（上級語彙・仮定法） ---
+    {
+      category: "語彙（名詞）",
+      sentence: "The committee reached a ___ after three hours of intense discussion.",
+      choices: ["consensus", "conversion", "consumption", "concession"],
+      answer: 0,
+      explanation: "reach a consensus で「合意に達する」というビジネスで頻出の表現です。",
+      hint: "「合意」に関連するビジネス表現を思い出しましょう。"
+    },
+    {
+      category: "品詞（名詞）",
+      sentence: "Any unauthorized ___ of this document is strictly prohibited.",
+      choices: ["duplicate", "duplicated", "duplication", "duplicator"],
+      answer: 2,
+      explanation: "形容詞 unauthorized の後ろなので名詞が必要です。duplication（複製）が文脈に合います。",
+      hint: "形容詞の後ろに来るのは名詞です。"
+    },
+    {
+      category: "語彙（形容詞）",
+      sentence: "Mr. Kim is known for his ___ attention to detail.",
+      choices: ["meticulous", "reluctant", "superficial", "incidental"],
+      answer: 0,
+      explanation: "meticulous（細心の、細部まで行き届いた）は上級語彙です。",
+      hint: "「細部まで注意深い」という意味の形容詞を選びましょう。"
+    },
+    {
+      category: "仮定法過去完了",
+      sentence: "Had we known about the delay earlier, we ___ the schedule.",
+      choices: ["will adjust", "would have adjusted", "adjusted", "have adjusted"],
+      answer: 1,
+      explanation: "仮定法過去完了の倒置（If we had known...）です。帰結節は would have + 過去分詞になります。",
+      hint: "Had we known... は If we had known... の倒置形です。帰結節の形は？"
+    },
+    {
+      category: "前置詞（文脈）",
+      sentence: "The company's profits surged ___ the successful launch of the new product.",
+      choices: ["following", "whereas", "notwithstanding", "regarding"],
+      answer: 0,
+      explanation: "following は前置詞的に「～に続いて、～を受けて」という意味で使われます。",
+      hint: "「～の後に続いて」という意味の前置詞を選びましょう。"
+    },
+    {
+      category: "前置詞（慣用表現）",
+      sentence: "The new regulation applies to all employees, ___ of their position.",
+      choices: ["regardless", "respect", "despite", "inclusive"],
+      answer: 0,
+      explanation: "regardless of ～ で「～に関わらず」という頻出表現です。",
+      hint: "「___ of」で「～に関わらず」という意味になる語を選びましょう。"
+    },
+    {
+      category: "語彙（形容詞）",
+      sentence: "The manager provided a ___ overview of the upcoming changes.",
+      choices: ["comprehensive", "comprehend", "comprehensibly", "comprehension"],
+      answer: 0,
+      explanation: "名詞 overview を修飾する形容詞が必要です。comprehensive（包括的な、詳細な）が正解です。",
+      hint: "名詞を修飾できる品詞は形容詞です。"
+    },
+    {
+      category: "語彙（副詞）",
+      sentence: "The supply chain issue was ___ resolved by the logistics department.",
+      choices: ["expeditiously", "tentatively", "marginally", "reluctantly"],
+      answer: 0,
+      explanation: "expeditiously（迅速に、手際よく）はビジネスシーンで使われる高度な副詞です。",
+      hint: "問題が「迅速に」解決されたことを示す副詞を選びましょう。"
+    },
+    {
+      category: "慣用表現",
+      sentence: "___ under the terms of the agreement, the contractor must provide insurance.",
+      choices: ["As stipulated", "So stipulated", "Which stipulated", "It stipulates"],
+      answer: 0,
+      explanation: "As stipulated in/under... で「～に規定されている通り」という定型句です。",
+      hint: "「規定されている通り」という意味の定型句を思い出しましょう。"
+    },
+    {
+      category: "前置詞（慣用表現）",
+      sentence: "The merger was contingent ___ the approval of the regulatory board.",
+      choices: ["on", "with", "to", "for"],
+      answer: 0,
+      explanation: "be contingent on [upon] ～ で「～を条件とする、～次第である」という表現です。",
+      hint: "contingent の後ろに続く前置詞を覚えましょう。"
+    },
+
+    // --- 追加の文法問題 ---
+    {
+      category: "時制",
+      sentence: "She ___ to the office every day.",
+      choices: ["go", "goes", "going", "gone"],
+      answer: 1,
+      explanation: "主語が3人称単数(She)の現在形は動詞に -s をつけます。",
+      hint: "主語が She / He / It の現在形では動詞に -s がつきます。"
+    },
+    {
+      category: "前置詞",
+      sentence: "The meeting is ___ 9 a.m.",
+      choices: ["in", "on", "at", "by"],
+      answer: 2,
+      explanation: "特定の時刻には前置詞 at を使います。",
+      hint: "時刻の前には at を使います。"
+    },
+    {
+      category: "冠詞",
+      sentence: "This is ___ important document.",
+      choices: ["a", "an", "the", "—"],
+      answer: 1,
+      explanation: "important は母音(i)で始まるため an を使います。",
+      hint: "母音で始まる単語の前には an を使います。"
+    },
+    {
+      category: "仮定法過去完了",
+      sentence: "If he ___ more carefully, he would have succeeded.",
+      choices: ["works", "worked", "had worked", "working"],
+      answer: 2,
+      explanation: "仮定法過去完了。「もっと注意していたなら成功していただろう」。If 節には had + 過去分詞を使います。",
+      hint: "would have + 過去分詞と対応する If 節の形は？"
+    },
+    {
+      category: "主語と動詞の一致",
+      sentence: "The company ___ a new policy.",
+      choices: ["adopt", "adopts", "adopting", "adopted"],
+      answer: 1,
+      explanation: "主語が三人称単数（The company）なので現在形は adopts になります。",
+      hint: "単数の主語には動詞に -s をつけます。"
+    }
+  ],
+
+  // ────────── 読解問題 ──────────
+  reading: [
+
+    // --- やさしい ---
+    {
+      category: "読解・詳細",
+      passage: "To: All Staff\nFrom: HR Department\nSubject: Office Closure\n\nPlease be advised that the office will be closed on Monday, May 12, due to a national holiday. Normal business hours will resume on Tuesday, May 13.",
+      sentence: "Why will the office be closed on May 12?",
+      choices: ["社内イベントのため", "祝日のため", "設備工事のため", "人員不足のため"],
+      answer: 1,
+      explanation: "「due to a national holiday」（祝日のため）と明記されています。"
+    },
+    {
+      category: "読解・詳細",
+      passage: "Bright Star Café is now open for breakfast from 7:00 a.m. every day. We offer a variety of freshly prepared items, including sandwiches, salads, and hot beverages.",
+      sentence: "What time does Bright Star Café open for breakfast?",
+      choices: ["6:00 a.m.", "7:00 a.m.", "8:00 a.m.", "9:00 a.m."],
+      answer: 1,
+      explanation: "「open for breakfast from 7:00 a.m.」と直接述べられています。"
+    },
+    {
+      category: "読解・語彙",
+      passage: "The quarterly report indicates a significant increase in operating costs, which has affected the company's overall profitability.",
+      sentence: "What does 'profitability' refer to?",
+      choices: ["費用", "収益性", "生産量", "従業員数"],
+      answer: 1,
+      explanation: "profitability は「収益性・利益を生む能力」という意味です。"
+    },
+    {
+      category: "読解・詳細",
+      passage: "Employees who wish to work remotely must submit a request to their direct supervisor at least three days in advance. Approval is subject to workload and team requirements.",
+      sentence: "How far in advance must employees submit a remote work request?",
+      choices: ["1日前", "2日前", "3日前", "1週間前"],
+      answer: 2,
+      explanation: "「at least three days in advance」と明記されています。"
+    },
+    {
+      category: "読解・詳細",
+      passage: "Thank you for registering for the Annual Business Summit. Your registration confirmation number is 8821. Please bring this number with you on the day of the event.",
+      sentence: "What should attendees bring to the event?",
+      choices: ["名刺", "登録確認番号", "招待状", "身分証明書"],
+      answer: 1,
+      explanation: "「Please bring this number（confirmation number）with you」とあります。"
+    },
+
+    // --- 標準 ---
+    {
+      category: "読解・詳細",
+      passage: "Greenfield Corp. is pleased to announce the opening of its new regional office in Boston. The office will serve clients throughout New England and will be fully operational by March 1.",
+      sentence: "What is the purpose of the announcement?",
+      choices: ["新製品の発表", "新オフィスの開設通知", "求人情報", "サービス終了のお知らせ"],
+      answer: 1,
+      explanation: "冒頭の「pleased to announce the opening of its new regional office」から新オフィスの開設が目的です。"
+    },
+    {
+      category: "読解・詳細",
+      passage: "All employees are required to complete the annual compliance training by the end of the month. Those who do not finish will be contacted by HR.",
+      sentence: "What will happen to employees who miss the deadline?",
+      choices: ["ボーナスが削減される", "HRから連絡が来る", "研修を再受講する", "解雇される"],
+      answer: 1,
+      explanation: "「Those who do not finish will be contacted by HR」から、HRから連絡が来ることが分かります。"
+    },
+    {
+      category: "読解・推測",
+      passage: "We regret to inform you that the product you ordered, Model X-200, is currently out of stock. We expect a new shipment to arrive within two weeks. You may choose to wait or receive a full refund.",
+      sentence: "What can be inferred about the customer's situation?",
+      choices: ["注文した商品がすでに届いた", "注文した商品が在庫切れだった", "注文がキャンセルされた", "商品が破損していた"],
+      answer: 1,
+      explanation: "「the product you ordered...is currently out of stock」から、注文商品が在庫切れであることが読み取れます。"
+    },
+    {
+      category: "読解・語彙",
+      passage: "The board unanimously approved the merger after reviewing the financial projections and legal documentation.",
+      sentence: "What does 'unanimously' mean?",
+      choices: ["全員一致で", "過半数で", "反対なしで採決された後", "緊急で"],
+      answer: 0,
+      explanation: "unanimously は「満場一致で、全員一致で」という意味です。"
+    },
+    {
+      category: "読解・推測",
+      passage: "Due to unforeseen circumstances, the keynote speaker for tomorrow's conference has had to cancel her appearance. The organizing committee is working to find a suitable replacement.",
+      sentence: "What can be inferred from the notice?",
+      choices: ["カンファレンス自体が中止になった", "基調講演者が変更される可能性がある", "別の会場に変更になる", "参加者への返金が行われる"],
+      answer: 1,
+      explanation: "「working to find a suitable replacement」から、別の講演者が探されていることが推測できます。"
+    },
+    {
+      category: "読解・詳細",
+      passage: "The Westbrook Hotel offers a complimentary airport shuttle service for all guests. Reservations for the shuttle must be made at least 24 hours before the scheduled pickup time.",
+      sentence: "What must guests do to use the shuttle service?",
+      choices: ["フロントに直接依頼する", "少なくとも24時間前に予約する", "追加料金を支払う", "ホテルのアプリで申し込む"],
+      answer: 1,
+      explanation: "「Reservations...must be made at least 24 hours before」と明記されています。"
+    },
+
+    // --- 難しい ---
+    {
+      category: "読解・推測",
+      passage: "Despite a challenging macroeconomic environment, the company maintained its market share by diversifying its product portfolio and entering emerging markets. The strategy proved particularly effective in Southeast Asia.",
+      sentence: "What can be inferred about the company's performance?",
+      choices: ["全体的に業績が悪化した", "製品の多様化が奏功した", "新興市場への参入は失敗した", "欧米市場でシェアを伸ばした"],
+      answer: 1,
+      explanation: "「diversifying its product portfolio... proved particularly effective」から製品多様化が成功したと推測できます。"
+    },
+    {
+      category: "読解・文挿入",
+      passage: "The new software update will be rolled out in phases. [A] First, it will be available to premium users. [B] Standard users will gain access the following week. [C] The rollout will be complete by the end of the month. [D]",
+      sentence: "Where would the sentence 'Beta testers have already confirmed its stability' best fit?",
+      choices: ["[A]の前", "[A]と[B]の間", "[B]と[C]の間", "[C]と[D]の間"],
+      answer: 0,
+      explanation: "ベータテスターが安定性を確認→プレミアムユーザーへ公開、という流れが自然です。[A]の前が適切です。"
+    },
+    {
+      category: "読解・推測",
+      passage: "The audit report revealed several discrepancies in the financial records submitted by the regional branch. Management has requested that all relevant documents be resubmitted for review by the end of the fiscal quarter.",
+      sentence: "What can be inferred from the report?",
+      choices: ["支店は閉鎖される予定だ", "財務記録に問題が見つかった", "監査が中止になった", "本社が支店を買収した"],
+      answer: 1,
+      explanation: "「discrepancies in the financial records」から財務記録に問題があったことが分かります。"
+    },
+    {
+      category: "読解・語彙",
+      passage: "The proposed legislation aims to mitigate the adverse effects of industrial emissions on urban air quality by imposing stricter controls on manufacturing facilities.",
+      sentence: "What does 'mitigate' mean in this context?",
+      choices: ["悪化させる", "軽減する", "調査する", "禁止する"],
+      answer: 1,
+      explanation: "mitigate は「（悪影響などを）軽減する・和らげる」という意味の動詞です。"
+    },
+    {
+      category: "読解・文挿入",
+      passage: "The company's new sustainability policy outlines several key initiatives. [A] First, all packaging will be made from recycled materials. [B] Additionally, the firm will reduce its carbon footprint by 30% over the next five years. [C] Employees are encouraged to participate in the company's green commuting program. [D]",
+      sentence: "Where would the sentence 'These steps reflect the organization's long-term commitment to environmental responsibility' best fit?",
+      choices: ["[A]の前", "[A]と[B]の間", "[B]と[C]の間", "[C]と[D]の後"],
+      answer: 3,
+      explanation: "全施策を総括するまとめの文は、すべての具体的な取り組みが列挙された後（[D]の後）に置くのが最も自然です。"
+    }
+  ]
+};
+
+// =============================================
+//  アプリロジック
+// =============================================
+const QUIZ_COUNT = 10;
+
+let settings = { mode: 'all', hint: true };
+let queue = [], current = 0, score = 0, answered = false;
+let grammarCorrect = 0, grammarTotal = 0, readingCorrect = 0, readingTotal = 0;
+let streak = 0, maxStreak = 0;
+let hintShown = false;
+
+function setMode(m) {
+  settings.mode = m;
+  ['all','grammar','reading'].forEach(x => document.getElementById('mode-'+x).classList.toggle('active', x===m));
+  updatePoolInfo();
+}
+
+function updatePoolInfo() {
+  const gLen = ALL_QUESTIONS.grammar.length;
+  const rLen = ALL_QUESTIONS.reading.length;
+  let total;
+  if (settings.mode === 'grammar') total = gLen;
+  else if (settings.mode === 'reading') total = rLen;
+  else total = gLen + rLen;
+  document.getElementById('pool-info').textContent = `問題プール ${total} 問からランダムに ${QUIZ_COUNT} 問出題`;
+}
+
+function toggleOpt(key) {
+  settings[key] = !settings[key];
+  const el = document.getElementById('tog-'+key);
+  el.classList.toggle('on', settings[key]);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQueue() {
+  let pool = [];
+  if (settings.mode !== 'reading') pool.push(...ALL_QUESTIONS.grammar.map(q => ({...q, type:'grammar'})));
+  if (settings.mode !== 'grammar') pool.push(...ALL_QUESTIONS.reading.map(q => ({...q, type:'reading'})));
+  if (pool.length === 0) pool = ALL_QUESTIONS.grammar.map(q => ({...q, type:'grammar'}));
+  pool = shuffle(pool);
+  return pool.slice(0, QUIZ_COUNT);
+}
+
+function show(id) {
+  ['home','quiz','result'].forEach(s => {
+    document.getElementById('screen-'+s).classList.toggle('active', s===id);
+  });
+}
+
+function startQuiz() {
+  queue = buildQueue();
+  current = 0; score = 0; answered = false;
+  grammarCorrect = 0; grammarTotal = 0;
+  readingCorrect = 0; readingTotal = 0;
+  streak = 0; maxStreak = 0;
+  show('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (current >= queue.length) { showResult(); return; }
+  const q = queue[current];
+  hintShown = false;
+  answered = false;
+
+  document.getElementById('q-counter').textContent = `${current+1} / ${queue.length}`;
+  document.getElementById('score-badge').textContent = `${score} / ${current}`;
+  document.getElementById('progress').style.width = (current / queue.length * 100) + '%';
+  document.getElementById('q-category').textContent = q.category;
+
+  const wrap = document.getElementById('q-type-badge-wrap');
+  wrap.innerHTML = `<span class="q-type-badge ${q.type}">${q.type === 'grammar' ? '文法' : '読解'}</span>`;
+
+  const passage = document.getElementById('q-passage');
+  if (q.passage) {
+    passage.style.display = 'block';
+    passage.textContent = q.passage;
+  } else {
+    passage.style.display = 'none';
+  }
+
+  const s = (q.sentence || '').replace('___', '<span class="blank">　　　</span>');
+  document.getElementById('q-sentence').innerHTML = s;
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-label">${labels[i]}</span><span>${c}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    choicesEl.appendChild(btn);
+  });
+
+  const hintBtn = document.getElementById('hint-btn');
+  hintBtn.style.display = (settings.hint && q.hint) ? 'block' : 'none';
+  hintBtn.textContent = '💡 ヒントを見る';
+
+  document.getElementById('explanation').className = 'explanation';
+  document.getElementById('next-btn').style.display = 'none';
+}
+
+function showHint() {
+  if (hintShown) return;
+  const q = queue[current];
+  document.getElementById('hint-btn').textContent = '💡 ' + (q.hint || '');
+  hintShown = true;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = queue[current];
+  const btns = document.querySelectorAll('.choice-btn');
+  const correct = idx === q.answer;
+
+  btns.forEach((btn, i) => {
+    if (i === q.answer) btn.classList.add('correct');
+    else if (i === idx && !correct) btn.classList.add('wrong');
+  });
+
+  if (correct) { score++; streak++; maxStreak = Math.max(maxStreak, streak); }
+  else { streak = 0; }
+
+  if (q.type === 'grammar') { grammarTotal++; if (correct) grammarCorrect++; }
+  else { readingTotal++; if (correct) readingCorrect++; }
+
+  const expEl = document.getElementById('explanation');
+  expEl.textContent = q.explanation;
+  expEl.className = 'explanation show';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'block';
+  nextBtn.textContent = current === queue.length - 1 ? '結果を見る' : '次の問題 →';
+  document.getElementById('hint-btn').style.display = 'none';
+}
+
+document.getElementById('next-btn').onclick = () => { current++; renderQuestion(); };
+
+function showResult() {
+  show('result');
+  document.getElementById('progress').style.width = '100%';
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('final-den').textContent = `/${queue.length}`;
+  const pct = Math.round(score / queue.length * 100);
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('stat-streak').textContent = maxStreak;
+  document.getElementById('stat-grammar').textContent = grammarTotal ? `${grammarCorrect}/${grammarTotal}` : '-';
+  document.getElementById('stat-reading').textContent = readingTotal ? `${readingCorrect}/${readingTotal}` : '-';
+
+  let msg, sub;
+  if (pct >= 90) { msg = "素晴らしい！"; sub = "TOEICで高スコアが狙えます。この調子で続けましょう！"; }
+  else if (pct >= 70) { msg = "よくできました！"; sub = "あと一歩で満点レベル。苦手分野を重点的に復習しましょう。"; }
+  else if (pct >= 50) { msg = "もう少し！"; sub = "基礎はできています。難しかった問題を見直してみましょう。"; }
+  else { msg = "復習が必要です"; sub = "基本文法から丁寧に見直しましょう。読解と文法をバランスよく練習するのがおすすめです。"; }
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-sub').textContent = sub;
+}
+
+function restartSame() { startQuiz(); }
+function goHome() { show('home'); }
+
+// 初期化
+updatePoolInfo();
+</script>
